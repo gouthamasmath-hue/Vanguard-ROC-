@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vanguard ROC Service Catalogue — BootLabs</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b1622;color:#e8f0fe;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh}
+::selection{background:#27ae6055}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:#0b1622}
+::-webkit-scrollbar-thumb{background:#2a5a8f;border-radius:3px}
+button{font-family:inherit}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useRef,useMemo} = React;
+
+const subDeps={"2.2":["2.1"],"2.3":["2.2","4.1"],"2.5":["2.2"],"2.6":["2.1"],"3.1":["4.1"],"3.2":["2.2","4.1"],"3.3":["3.1"],"3.4":["3.3"],"4.2":["4.1"],"4.3":["4.1"],"4.4":["4.1"],"4.5":["4.1"],"5.1":["2.1"],"5.2":["4.1","3.2","4.4"],"5.4":["5.1","2.3"],"5.5":["5.1"],"5.6":["2.3"],"6.3":["6.1"],"6.4":["6.1","6.2","6.3"],"6.5":["6.1"],"6.6":["6.2","6.3"],"7.2":["7.1"],"7.3":["7.2"],"7.4":["7.1"],"9.3":["1.1"],"9.4":["4.1","9.3"],"10.2":["10.1"],"10.6":["10.1","10.4"],"10.7":["10.1"],"11.2":["11.1"],"11.3":["11.1"],"11.6":["11.1"],"11.7":["11.1","11.4"]};
+
+function getAllSubDeps(subId,v=new Set()){const d=subDeps[subId];if(!d)return v;for(const x of d){if(!v.has(x)){v.add(x);getAllSubDeps(x,v)}}return v}
+
+const packages=[
+{id:1,name:"Unified observability",layer:"foundation",deps:[],owner:"Sijo",tag:"Metrics, logs, traces",subs:[
+{id:"1.1",name:"Code Instrumentation (Manual)",desc:"Custom instrumentation to emit metrics, logs, traces",price:"Rs. 1L per service",lever:"No. of services × complexity tier",dep:"Access to source code, dev team bandwidth",pre:"Defined SLIs and SLOs per service",success:"100% target services emitting traces, metrics, structured logs"},
+{id:"1.2",name:"OpenTelemetry Implementation",desc:"Vendor-neutral telemetry pipeline — collector, auto-instrumentation, routing",price:"Rs. 3–5L per environment",lever:"Environments × data sources (apps + infra + K8s)",dep:"OTel-compatible backend (Jaeger, Prometheus, vendor)",pre:"Container/K8s or standardised runtime in place",success:"Unified pipeline live; all signals flowing, zero data loss"},
+{id:"1.3",name:"Dynatrace Implementation",desc:"Agent deployment, dashboard build, alerting setup",price:"Rs. 50K–75K per host block (up to 10)",lever:"Host count + dashboard complexity + alert rules",dep:"Dynatrace license (customer or ROC-managed)",pre:"Network access for OneAgent; environment inventory",success:"Full-stack visibility live; Davis AI baseline; top 5 dashboards signed off"},
+{id:"1.4",name:"Complete Observability Suite",desc:"End-to-end build — instrumentation + pipeline + tooling + dashboards + alerting",price:"Rs. 15–30L outcome-based",lever:"Services + hosts + K8s clusters + delivery SLA",dep:"Access to all environments; stakeholder alignment",pre:"Executive sponsor; infra inventory; SLI/SLO framework",success:"100% estate coverage; unified dashboard; MTTR baseline; ops trained"},
+{id:"1.5",name:"Log Management & Aggregation",desc:"Centralise, parse, index logs — structured and unstructured",price:"Rs. 1L/month up to 50GB/day",lever:"Daily log volume × retention × log sources",dep:"Log shipping agent; agreed backend (ELK/Loki/Dynatrace)",pre:"Log format and parsing rules; retention policy defined",success:"100% Tier-1 logs indexed; log-based alerts within 2 min"},
+{id:"1.6",name:"Infrastructure Observability",desc:"Hosts, K8s, network — CPU, memory, disk, pod health, flows",price:"Rs. 20K/host/yr; Rs. 75K/cluster/mo",lever:"Node + cluster + network device count",dep:"Agent deployment; K8s RBAC access",pre:"Infrastructure inventory and topology",success:"100% hosts/pods emitting; network anomalies visible; capacity baselined"},
+{id:"1.7",name:"Observability Maturity Assessment",desc:"Audit coverage gaps, tool sprawl, signal quality before build",price:"Rs. 20K per host/yr",lever:"Node + cluster count",dep:"Agent deployment access; K8s RBAC",pre:"Infrastructure inventory",success:"Maturity scorecard delivered; improvement roadmap defined"},
+]},
+{id:4,name:"Topology mapping",layer:"foundation",deps:[],owner:"Karthick",tag:"Live dependency map",subs:[
+{id:"4.1",name:"Auto-Discovery & Service Map",desc:"Discover all services, hosts, containers, dependencies — live map",price:"Rs. 2L per environment",lever:"Environments × estate size",dep:"Agent deployment or API access",pre:"Network access; service naming convention",success:"95%+ Tier-1 services discovered within 7 days"},
+{id:"4.2",name:"Blast Radius Analysis",desc:"Downstream impact for any incident or change",price:"Rs. 1.5L/month standalone",lever:"Dependency depth × business journeys",dep:"Live topology map (4.1); journey definitions",pre:"Tier-1 service map; journey register",success:"Blast radius in <60s for P1; impacted journeys surfaced"},
+{id:"4.3",name:"Digital Twin (Simulation)",desc:"Simulate changes, failures, load against live topology",price:"Rs. 5L setup + Rs. 2L/month",lever:"Topology complexity × simulation scenarios",dep:"Full topology (4.1); incident/change history",pre:"60 days of live topology data",success:"3+ scenarios validated; 1+ risk surfaced and avoided"},
+{id:"4.4",name:"CMDB Sync & Enrichment",desc:"Continuously update CMDB from live topology",price:"Rs. 1.5L setup + Rs. 50K/month",lever:"CMDB size × change frequency × CI types",dep:"Active CMDB (ServiceNow etc.); topology live",pre:"CMDB write access; CI taxonomy agreed",success:"CMDB accuracy >95%; stale CIs eliminated in 30 days"},
+{id:"4.5",name:"Multi-Cloud Topology",desc:"AWS, Azure, GCP, on-prem unified dependency map",price:"Rs. 1L per cloud provider",lever:"Providers × accounts × inter-cloud complexity",dep:"Cloud API access (read-only); discovery active (4.1)",pre:"Cloud account inventory; network connectivity docs",success:"Cross-cloud deps in single view; latency/failure paths mapped"},
+{id:"4.6",name:"Network Topology & Flows",desc:"Network flows, firewall rules, routing paths — actual traffic",price:"Rs. 1.5L per network zone",lever:"Network complexity × zones × rule count",dep:"Router/switch/firewall access; flow data",pre:"Network team engagement; existing diagrams",success:"Live map matches traffic; anomalies detected; undocumented paths found"},
+]},
+{id:2,name:"Event intelligence",layer:"intelligence",deps:[1,4],owner:"Karthick",tag:"Alert correlation",subs:[
+{id:"2.1",name:"Alert Normalisation & Enrichment",desc:"Ingest, normalise, enrich alerts from all monitoring tools",price:"Rs. 75K per tool onboarded",lever:"Alert sources × daily volume × enrichment depth",dep:"Monitoring tools with API access",pre:"CMDB or service registry for enrichment",success:"All alerts normalised; enrichment fields populated 90%+"},
+{id:"2.2",name:"AI-Powered Alert Correlation",desc:"ML-based grouping — eliminate duplicate noise, surface root signal",price:"Rs. 1.5L/month up to 50K alerts/day",lever:"Daily alert volume × correlated sources",dep:"Alert normalisation (2.1) live",pre:"30 days historical alert data for ML training",success:"70%+ noise reduction; correlation accuracy >85%; FP <10%"},
+{id:"2.3",name:"Root Cause Analysis Automation",desc:"Probable root cause via topology, logs, event patterns",price:"Rs. 2L/month up to 500 incidents",lever:"Incident volume + topology complexity",dep:"Topology (4) + correlation (2.2) active",pre:"Structured logs and distributed traces available",success:"RCA within 2 min for 80%+ P1/P2 incidents"},
+{id:"2.4",name:"Noise Reduction Baseline",desc:"Measure alert noise before/after — prove ROI",price:"Rs. 1L one-time (free with correlation)",lever:"Pre-sales proof point",dep:"Read access to alerting tools",pre:"None — entry point",success:"Noise baseline delivered; ROI case documented"},
+{id:"2.5",name:"EI Health Dashboard",desc:"Pipeline health, correlation accuracy, MTTD tracking",price:"Rs. 50K/month standalone",lever:"Audience levels × metrics tracked",dep:"Correlation (2.2) active",pre:"KPIs agreed for healthy EI pipeline",success:"Real-time pipeline health; weekly trend report auto-generated"},
+{id:"2.6",name:"External Signal Integration",desc:"Threat feeds, cloud status pages, vendor alerts into correlation",price:"Rs. 50K per feed setup",lever:"External sources × signal relevance",dep:"Normalisation (2.1) active; feed API access",pre:"Approved list of external signals",success:"External signals correlated; cloud outages linked in <5 min"},
+]},
+{id:3,name:"Change intelligence",layer:"intelligence",deps:[1],owner:"Karthick",tag:"Risk-score changes",subs:[
+{id:"3.0",name:"Change to Request Correlation",desc:"Flag changes without approval — no topology dependency",price:"Bundled or standalone",lever:"Change volume × ITSM integration",dep:"ITSM tool with API access",pre:"Change management module active",success:"100% unapproved changes flagged within 1 hour"},
+{id:"3.1",name:"Change Risk Scoring",desc:"Blast radius, failure history, deployment timing risk",price:"Rs. 1.5L/month up to 200 changes",lever:"Monthly changes × environments × ITSM tool",dep:"ITSM API; CI/CD visibility",pre:"90 days change history for model training",success:"100% changes scored; high-risk flagged 24hrs before deploy"},
+{id:"3.2",name:"Change-to-Incident Correlation",desc:"Link changes to incidents — know what broke what",price:"Rs. 1L/month standalone",lever:"Incident volume + change frequency",dep:"Correlation (2.2) + ITSM active",pre:"Change records tagged with env/service",success:"Linkage within 5 min for 80%+ incidents"},
+{id:"3.3",name:"CI/CD Pipeline Intelligence",desc:"Risk gates in pipelines — block or warn before deploy",price:"Rs. 75K per pipeline per env",lever:"Pipelines × environments × gate complexity",dep:"Jenkins/GitLab/GitHub Actions access",pre:"Risk thresholds agreed (warn vs block)",success:"Gates active in Tier-1 pipelines; 1+ high-risk deploy blocked"},
+{id:"3.4",name:"Change Freeze Management",desc:"Enforce blackout windows automatically with compliance calendar",price:"Rs. 50K setup + Rs. 25K/month",lever:"Environments × compliance calendar complexity",dep:"ITSM + CI/CD integration active",pre:"Change calendar; business event register",success:"Zero unauthorised changes during freeze windows"},
+]},
+{id:6,name:"Journey monitoring",layer:"intelligence",deps:[1],owner:"Sijo",tag:"End-user experience",subs:[
+{id:"6.1",name:"Journey Definition & Mapping",desc:"Define and instrument every critical business journey",price:"Rs. 1.5L per journey",lever:"Journeys × verticals spanned",dep:"Observability (1) active on journey services",pre:"Business SME; service catalogue exists",success:"Journey map instrumented; baseline per step established"},
+{id:"6.2",name:"Real User Monitoring (RUM)",desc:"Capture actual user interactions — page load, clicks, errors",price:"Rs. 1L per app/month",lever:"Apps × MAU × session depth",dep:"JS tag or mobile SDK deployable",pre:"Privacy/data residency sign-off",success:"RUM live for 100% target apps; Apdex baseline set"},
+{id:"6.3",name:"Synthetic Monitoring",desc:"Simulate journeys 24/7 from multiple locations",price:"Rs. 75K per journey/month",lever:"Journeys × frequency × probe locations",dep:"Journey definition (6.1); synthetic tool deployed",pre:"Test credentials; prod-like non-prod",success:"Synthetics for Tier-1 journeys; alerts before real user impact 90%+"},
+{id:"6.4",name:"Journey Analytics & Drop-Off",desc:"Transaction success, revenue per journey, conversion detection",price:"Rs. 75K setup + Rs. 40K/month",lever:"Journeys × analytics dimensions",dep:"Journey def (6.1); RUM (6.2) + Synthetic (6.3)",pre:"Business KPI per journey step defined",success:"Drop-off hotspots identified for Tier-1 journeys"},
+{id:"6.5",name:"Business KPI & SLA Monitoring",desc:"Real-time KPI visibility, SLA breach risk alerts",price:"Rs. 50K setup + Rs. 25K/month",lever:"KPIs × journeys mapped",dep:"Journey instrumentation (6.1); app metrics integrated",pre:"Business KPIs defined (conversion, checkout, login)",success:"Real-time KPI visibility; alerts on SLA breach risk"},
+{id:"6.6",name:"Experience Anomaly Detection",desc:"Detect degradation before SLA breach",price:"Rs. 60K/month",lever:"Monitored metrics × sensitivity level",dep:"RUM (6.2), synthetic (6.3), telemetry pipeline",pre:"Historical baseline data for performance",success:"85-90% early detection before SLA breach"},
+]},
+{id:5,name:"Incident automation",layer:"action",deps:[2,4],owner:"Karthick",tag:"Auto-triage & remediate",subs:[
+{id:"5.1",name:"Automated Incident Creation",desc:"Incidents from correlated alerts — no human ticket creation",price:"Rs. 1L setup + Rs. 50K/month",lever:"ITSM tools × incident volume × SLA tier",dep:"Alert correlation (2.1); ITSM API access",pre:"Incident taxonomy (P1–P4); ITSM configured",success:"100% correlated alerts → auto incidents; zero manual P1/P2"},
+{id:"5.2",name:"Incident Enrichment",desc:"Auto-populate topology context, recent changes, probable cause",price:"Rs. 75K/month standalone",lever:"Enrichment depth × data sources",dep:"Topology (4.1), change intel (3.2), CMDB (4.4)",pre:"ITSM schema extended for enrichment fields",success:"90% incidents enriched within 60s of creation"},
+{id:"5.3",name:"Intelligent Incident Routing",desc:"Route by ownership, severity, on-call schedule",price:"Rs. 50K per team onboarded",lever:"Teams × routing complexity × on-call tool",dep:"Service ownership registry; PagerDuty/OpsGenie",pre:"Service-to-team ownership map maintained",success:"95% correct first assignment; <5% reassignment"},
+{id:"5.4",name:"Auto-Remediation Runbooks",desc:"Execute pre-approved runbooks — restart, rollback, scale",price:"Rs. 50K per runbook",lever:"Runbooks × execution frequency × environments",dep:"Incident creation (5.1) + RCA (2.3); governance",pre:"Approved safe-to-automate actions; CAB sign-off",success:"90% match rate; MTTR <5 min for automated incidents"},
+{id:"5.5",name:"War Room & Collaboration",desc:"Auto Slack/Teams channel, stakeholder notify, timeline, post-mortem",price:"Rs. 50K setup + Rs. 25K/month",lever:"Collaboration tools × escalation complexity",dep:"Slack/Teams API; incident creation (5.1)",pre:"Escalation matrix; communication templates",success:"War room in <2 min for P1; all stakeholders notified"},
+{id:"5.6",name:"Post-Mortem Automation",desc:"Auto-generate timeline, RCA, impact, action items",price:"Rs. 75K/month up to 50 post-mortems",lever:"Incident volume × RCA depth",dep:"Full incident lifecycle data; RCA (2.3)",pre:"Post-mortem template; knowledge base available",success:"Post-mortem drafted within 1 hr; action items tracked"},
+]},
+{id:9,name:"SRE as a service",layer:"action",deps:[1,4],owner:"Gurvinder/Tarak",tag:"Chaos + perf",subs:[
+{id:"9.1",name:"SRE Maturity Assessment",desc:"Baseline toil, SLO coverage, on-call health, incident frequency",price:"Rs. 2L (free with retainer)",lever:"Pre-sales entry point and benchmark",dep:"Incident history, on-call data, team structure",pre:"None — entry point engagement",success:"Maturity scorecard; prioritised improvement roadmap"},
+{id:"9.2",name:"SLO & Error Budgets",desc:"Define SLOs, track error budget burn rate alerts",price:"Rs. 50K per service setup",lever:"Services × SLO complexity × stakeholder effort",dep:"Observability data; business owner engaged",pre:"Agreement on 'good' per service",success:"SLOs live for Tier-1; burn rate alerts firing correctly"},
+{id:"9.3",name:"Chaos Engineering",desc:"Controlled failure injection and game days",price:"Rs. 3L per campaign; Rs. 2L/month ongoing",lever:"Experiments × environments × blast radius",dep:"Observability (1); topology (4)",pre:"Executive sign-off; rollback procedures tested",success:"5+ experiments/campaign; 1+ unknown SPOF found; remediated in 30 days"},
+{id:"9.4",name:"SPOF Identification",desc:"Find and eliminate single points of failure",price:"Rs. 2L per layer assessed",lever:"SPOFs × remediation complexity",dep:"Topology (4.1); chaos results (9.3)",pre:"Architecture access; change mgmt available",success:"All Tier-1 SPOFs fixed; zero SPOF P1s in 90 days"},
+{id:"9.5",name:"Performance Engineering",desc:"Load/stress tests, bottleneck identification, capacity thresholds",price:"Rs. 2.5L per engagement",lever:"Apps × scenario complexity × load profile",dep:"Prod-like perf environment; observability active",pre:"Load profiles defined; test data available",success:"Baseline set; bottlenecks fixed; meets latency SLO at 2× load"},
+{id:"9.6",name:"Toil Reduction",desc:"Identify and automate repetitive ops work",price:"Rs. 1L per toil item eliminated",lever:"Toil items × frequency × time cost",dep:"Access to runbooks and ops workflows",pre:"Toil inventory with time-cost data",success:"50%+ toil reduction in 90 days; register updated quarterly"},
+{id:"9.7",name:"On-Call Health",desc:"Alert quality, rotation health, burnout risk assessment",price:"Rs. 1L per team/quarter",lever:"On-call teams × alert volume × OOH incidents",dep:"PagerDuty/OpsGenie data; incident history",pre:"Team participation; management sponsorship",success:"40%+ OOH page reduction; satisfaction improved; fair load"},
+{id:"9.8",name:"Capacity Planning",desc:"Predict limits, recommend scaling before incidents",price:"Rs. 2L quarterly; Rs. 1.5L/month continuous",lever:"Services × growth trajectory × cloud complexity",dep:"6+ months observability data; growth forecast",pre:"Business demand forecast (even directional)",success:"Headroom visible; zero capacity P1s at peak; scaling preemptive"},
+]},
+{id:7,name:"Compliance",layer:"governance",deps:[1],owner:"Karthick",tag:"RBI/ISO/PCI",subs:[
+{id:"7.1",name:"Control Mapping",desc:"Map RBI, ISO 27001, PCI-DSS controls to tooling",price:"Rs. 3–5L one-time",lever:"Frameworks × control count × gap coverage",dep:"Security and ops tooling inventory",pre:"Compliance SME; framework versions confirmed",success:"Controls register complete; gap analysis; automation roadmap"},
+{id:"7.2",name:"Continuous Monitoring",desc:"Real-time drift detection, violation alerting, evidence collection",price:"Rs. 2L/month per framework",lever:"Frameworks × controls × environment coverage",dep:"Control mapping (7.1); tooling integrations",pre:"Read access to infra/network/app configs",success:"100% controls monitored; violations alerted within 1 hr"},
+{id:"7.3",name:"Audit Evidence Automation",desc:"Auto-collect and export audit evidence on demand",price:"Rs. 1.5L per audit package",lever:"Audit frequency × evidence depth × systems",dep:"Continuous monitoring (7.2); log retention",pre:"Retention period agreed; data classification in place",success:"Full evidence package in <4 hrs; zero manual collection"},
+{id:"7.4",name:"Policy-as-Code",desc:"Compliance policies enforced in IaC provisioning",price:"Rs. 1L per policy bundle (up to 20 rules)",lever:"Policies × environments × deviation frequency",dep:"IaC tooling (Terraform/Ansible/Helm); CI/CD access",pre:"Approved policy catalogue; CAB alignment",success:"100% new infra through policy gates; zero non-compliant resources"},
+{id:"7.5",name:"Privileged Access Monitoring",desc:"Service account usage, access anomalies — continuous",price:"Rs. 1.5L/month per environment",lever:"Environments × privileged account count",dep:"IAM tools (AD/CyberArk/Okta) API access",pre:"Access classification policy defined",success:"Anomalies detected in 15 min; monthly reports auto-generated"},
+{id:"7.6",name:"Compliance Dashboards",desc:"Executive and ops posture views, violation trends",price:"Rs. 75K/month standalone",lever:"Frameworks × audience levels",dep:"Continuous monitoring (7.2) active",pre:"Reporting frequency/format agreed",success:"Executive dashboard live; board report auto-monthly"},
+{id:"7.7",name:"DR/BCP Monitoring",desc:"Validate DR/BCP configs meet RBI mandates continuously",price:"Rs. 2L setup + Rs. 1L/month",lever:"DR sites × RTO/RPO complexity",dep:"DR environment access; BCP docs",pre:"RTO/RPO targets per system tier",success:"DR posture visible; RTO/RPO breaches alerted before DR event"},
+]},
+{id:8,name:"DevSecOps",layer:"governance",deps:[1],owner:"Karthick",tag:"Secure pipelines",subs:[
+{id:"8.1",name:"CI/CD Security Audit",desc:"Audit pipelines for gaps, secrets, unsafe patterns — then harden",price:"Rs. 75K audit; Rs. 2L hardening",lever:"Pipelines × severity × remediation complexity",dep:"Pipeline tool access (Jenkins/GitLab/GitHub)",pre:"Dev team available; pipeline inventory documented",success:"Zero critical/high findings post-hardening"},
+{id:"8.2",name:"Secret Detection",desc:"Prevent secrets in repos — detect and remediate existing",price:"Rs. 10K per repo/month",lever:"Repos × branch activity × vault integration",dep:"Git access (GitHub/GitLab/Bitbucket); secrets vault",pre:"Developer awareness training before enforcement",success:"Zero new secrets post go-live; debt remediated in 30 days"},
+{id:"8.3",name:"Container Image Security",desc:"Scan images for CVEs, misconfigs, compliance violations",price:"Rs. 1L per registry/month",lever:"Images × scan frequency × registries",dep:"Registry access (ECR/GCR/ACR); K8s access",pre:"Base image catalogue; tagging policy agreed",success:"100% images scanned; critical CVEs blocked; weekly hygiene report"},
+{id:"8.4",name:"SAST / DAST",desc:"Static and dynamic security testing embedded in pipelines",price:"Rs. 1.5L per app + Rs. 50K/month",lever:"Apps × scan depth × language diversity",dep:"Source code access (SAST); staging env (DAST)",pre:"Vulnerability SLA agreed (critical/high/medium)",success:"Running in Tier-1 pipelines; criticals within SLA; FP <15%"},
+{id:"8.5",name:"SBOM Generation",desc:"Auto-generate component inventory per build",price:"Rs. 75K per app/year",lever:"Apps × dependency depth × SBOM format",dep:"Build pipeline access; package manager visibility",pre:"SBOM lifecycle management process defined",success:"SBOM for 100% Tier-1 apps; updated every release"},
+{id:"8.6",name:"IaC Security",desc:"Scan Terraform/Ansible/Helm for misconfigs and violations",price:"Rs. 50K setup + Rs. 25K/month",lever:"IaC repos × policy rules × cloud providers",dep:"IaC tooling in use; cloud API access",pre:"Policy ruleset agreed before enforcement",success:"100% IaC scanned; misconfig rate down 80% in 60 days"},
+{id:"8.7",name:"Developer Security Training",desc:"Secure coding, threat modelling, vulnerability triage",price:"Rs. 1.5L per batch of 20 devs",lever:"Developers × depth × certification",dep:"Dev team availability; tailored to tech stack",pre:"SAST/DAST findings as real-world training material",success:"100% Tier-1 devs trained; scores +30%; reopen rate down"},
+]},
+{id:10,name:"FinOps",layer:"governance",deps:[1],owner:"Karthick",tag:"Cloud cost control",subs:[
+{id:"10.1",name:"Cost Visibility & Baseline",desc:"Consolidated cloud spend with full attribution by team/service/env",price:"Rs. 50K/account + Rs. 1L/month",lever:"Accounts × providers × tagging completeness",dep:"Cloud billing API access; resource tagging policy",pre:"Cost allocation taxonomy agreed",success:"95%+ spend attributed; baseline per team; <5% untagged"},
+{id:"10.2",name:"Cost Anomaly Detection",desc:"Detect unexpected spikes before month-end bill",price:"Rs. 75K/month standalone",lever:"Cost dimensions × alert threshold complexity",dep:"Cost baseline (10.1); 60 days spend history",pre:"Budget owners and alert recipients defined",success:"Anomalies alerted within 24 hrs; no surprise bills >15%"},
+{id:"10.3",name:"Rightsizing & Waste Elimination",desc:"Idle, oversized, zombie resources — 25-35% savings",price:"20% of first-year savings (min Rs. 2L)",lever:"Cloud estate × % waste × remediation speed",dep:"Observability data correlated with cost",pre:"Engineering team for review/approve",success:"25–35% cost reduction in 90 days"},
+{id:"10.4",name:"K8s Cost Attribution",desc:"Namespace, pod, workload-level cost breakdown",price:"Rs. 75K per cluster/month",lever:"Clusters × namespaces × shared resource complexity",dep:"K8s cluster access; observability agent deployed",pre:"Namespace-to-team ownership map",success:"100% K8s spend attributed; monthly chargeback reports"},
+{id:"10.5",name:"AI & GPU Cost Observability",desc:"Inference costs, token usage, GPU utilisation per model",price:"Rs. 1L/month up to 5 models",lever:"Models × inference volume × GPU cost variability",dep:"AI platform API (OpenAI/Bedrock/Vertex/self-hosted)",pre:"AI workload inventory; cost model agreed",success:"Cost per inference tracked; token budget alerts; AI ROI measurable"},
+{id:"10.6",name:"FinOps Culture & Chargeback",desc:"Showback/chargeback, team-level financial accountability",price:"Rs. 3L org rollout",lever:"Teams × chargeback complexity × finance involvement",dep:"Cost attribution (10.1) + K8s (10.4) active",pre:"CFO/Finance sponsorship; chargeback policy agreed",success:"Monthly cost reports all teams; budget variance <10%"},
+{id:"10.7",name:"Reserved Instance Optimisation",desc:"RI vs savings plan coverage and purchase recommendations",price:"Rs. 1.5L one-time; Rs. 75K/month ongoing",lever:"Spend scale × commitment complexity × provider mix",dep:"Cost baseline (10.1) with 90+ days usage",pre:"Finance sign-off on commitment purchase cycle",success:"RI coverage >70% stable workloads; 30%+ savings vs on-demand"},
+]},
+{id:11,name:"AI agent observability",layer:"specialty",deps:[1],owner:"Arize/Custom",tag:"LLM monitoring",subs:[
+{id:"11.1",name:"Agent Tracing",desc:"Full execution traces — every prompt, tool call, retrieval, output",price:"Rs. 75K per agent",lever:"Agents × complexity (single vs multi-agent)",dep:"Agent framework access (LangChain/LangGraph/custom)",pre:"Agent inventory; production env accessible",success:"100% executions traced end-to-end; tool chain visible"},
+{id:"11.2",name:"Hallucination Monitoring",desc:"Factual accuracy, semantic drift, quality scoring in production",price:"Rs. 1L/month per agent",lever:"Eval volume × method (LLM-judge/human/fact-check)",dep:"Tracing (11.1); eval framework (Arize/Langfuse)",pre:"Ground truth or evaluation rubric per use case",success:"Hallucination rate baselined; quality alerts within 1 hr; 95%+ coverage"},
+{id:"11.3",name:"Model Drift Detection",desc:"Input distribution shift, output pattern change, latency degradation",price:"Rs. 75K/month per model",lever:"Models × call volume × drift sensitivity",dep:"Tracing (11.1); 30-day baseline",pre:"Baseline snapshots captured at go-live",success:"Drift alerted within 24 hrs; root cause identified"},
+{id:"11.4",name:"Prompt Versioning",desc:"Version, test, govern prompts across all agents",price:"Rs. 50K setup + Rs. 25K/month",lever:"Agents × prompt change frequency × A/B volume",dep:"Prompt mgmt tool (Langfuse/LangSmith/custom)",pre:"Prompt ownership policy defined",success:"100% changes versioned; regression tests before prod; rollback <10 min"},
+{id:"11.5",name:"Token Cost & Latency",desc:"Per-call token consumption, cost per inference, latency",price:"Rs. 50K/month standalone",lever:"Call volume × model provider × agents",dep:"Tracing (11.1); AI cost (10.5) preferred",pre:"Token budget and cost thresholds defined",success:"Cost-per-call tracked; budget alerts; 20%+ savings via prompt optimisation"},
+{id:"11.6",name:"Multi-Agent Observability",desc:"Trace handoffs, detect bottlenecks across agent workflows",price:"Rs. 1.5L per workflow",lever:"Agents in workflow × handoff complexity × tool depth",dep:"All workflow agents instrumented (11.1)",pre:"Communication protocol documented; orchestrator identified",success:"Full workflow trace; bottleneck agent identified; handoff failure <1%"},
+{id:"11.7",name:"AI Compliance & Governance",desc:"Output filtering, PII detection, audit logging, regulatory compliance",price:"Rs. 1L/month per agent",lever:"Agents × use case sensitivity × regulatory framework",dep:"Tracing (11.1) + prompt mgmt (11.4) active",pre:"AI governance policy; PII classification complete",success:"100% outputs scanned; audit log complete; zero undetected breach"},
+]},
+{id:12,name:"Manufacturing ROC",layer:"specialty",deps:[1,4],owner:"Karthick",tag:"OT/IT convergence",subs:[
+{id:"12.1",name:"OT/IT Network Observability",desc:"Unified SCADA, PLC, sensor and IT network visibility",price:"Rs. 5L per site",lever:"Sites × OT devices × IT/OT boundary complexity",dep:"Network access to OT/IT; SCADA read-only",pre:"OT/IT segmentation map; OT vendor approval",success:"Full visibility live; OT health monitored; boundary anomalies detected"},
+{id:"12.2",name:"Production Uptime",desc:"MES, ERP, SCADA availability and performance monitoring",price:"Rs. 75K per production system",lever:"Systems × criticality × integration complexity",dep:"API or agent access to target systems",pre:"System inventory and criticality classification",success:"99.9%+ uptime visibility; downtime detected within 60s"},
+{id:"12.3",name:"Predictive Maintenance",desc:"Sensor telemetry → ML failure prediction",price:"Rs. 3L setup; Rs. 1.5L/month",lever:"Equipment types × sensor richness × failure history",dep:"Sensor data (historian/IoT gateway); baseline data",pre:"6 months equipment telemetry for model training",success:"Alert 48+ hrs before failure for 70%+ modelled types"},
+{id:"12.4",name:"Plant Incident Automation",desc:"Auto-create, route plant operational incidents",price:"Rs. 2L setup + Rs. 75K/month",lever:"Incident types × plant size × shift structure",dep:"Alert normalisation; ITSM/CMMS integration",pre:"Incident classification; escalation matrix",success:"100% Tier-1 incidents auto-routed; MTTR down 40%+"},
+{id:"12.5",name:"Energy & Utilities",desc:"Power, water, cooling — waste and anomaly detection",price:"Rs. 1L per utility per site",lever:"Utilities × metering points × anomaly complexity",dep:"Smart metering or BMS access",pre:"Energy baseline per production run/shift",success:"Anomalies within 1 shift; 10%+ waste identified in 90 days"},
+{id:"12.6",name:"Supply Chain Visibility",desc:"ERP flows, logistics APIs, supplier SLA monitoring",price:"Rs. 75K per external system",lever:"Supplier/logistics integrations × data freshness",dep:"ERP API access; supplier platform integration",pre:"Critical supply chain dependencies mapped",success:"Real-time disruption detection; auto supplier SLA breach alerts"},
+{id:"12.7",name:"Shift Handover",desc:"Digitised handover — open issues, machine status, pending actions",price:"Rs. 1L/month per plant",lever:"Shifts × lines/bays × handover data complexity",dep:"Production monitoring + incident management active",pre:"Shift structure and template agreed with ops",success:"Zero missed items; shift leader briefed in <5 min"},
+]},
+];
+
+const layers=[
+{key:"foundation",label:"Foundation layer — everything else depends on these",ids:[1,4]},
+{key:"intelligence",label:"Intelligence layer — correlate, analyse, predict",ids:[2,3,6]},
+{key:"action",label:"Action layer — automate the response",ids:[5,9]},
+{key:"governance",label:"Governance & cost layer",ids:[7,8,10]},
+{key:"specialty",label:"Specialty extensions",ids:[11,12]},
+];
+
+function getPkgDeps(id,v=new Set()){const p=packages.find(x=>x.id===id);if(!p)return v;for(const d of p.deps){if(!v.has(d)){v.add(d);getPkgDeps(d,v)}}return v}
+
+const Chk=({filled,outline,size=16})=>React.createElement('div',{style:{width:size,height:size,borderRadius:4,flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center',border:`1.5px solid ${filled?'#27ae60':outline?'#27ae60':'#2a5a8f55'}`,background:filled?'#27ae60':'transparent',transition:'all 0.15s',cursor:'pointer'}},(filled||outline)&&React.createElement('svg',{width:size-4,height:size-4,viewBox:'0 0 12 12',fill:'none'},React.createElement('path',{d:'M2.5 6L5 8.5L9.5 3.5',stroke:filled?'#fff':'#27ae60',strokeWidth:'2',strokeLinecap:'round',strokeLinejoin:'round'})));
+
+const Min=({size=16})=>React.createElement('div',{style:{width:size,height:size,borderRadius:4,flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center',border:'1.5px solid #27ae60',background:'transparent',transition:'all 0.15s',cursor:'pointer'}},React.createElement('svg',{width:size-4,height:size-4,viewBox:'0 0 12 12',fill:'none'},React.createElement('path',{d:'M3 6H9',stroke:'#27ae60',strokeWidth:'2',strokeLinecap:'round'})));
+
+function App(){
+  const[selSubs,setSelSubs]=useState(new Set());
+  const[expPkgs,setExpPkgs]=useState(new Set());
+  const[detail,setDetail]=useState(null);
+  const timers=useRef({});
+
+  const allSubDepIds=new Set();
+  selSubs.forEach(sid=>getAllSubDeps(sid).forEach(x=>allSubDepIds.add(x)));
+
+  const pkgLevelDepSubs=new Set();
+  const activePkgIds=new Set();
+  selSubs.forEach(sid=>{const p=packages.find(p=>p.subs.some(s=>s.id===sid));if(p)activePkgIds.add(p.id)});
+  const allPkgDeps=new Set();
+  activePkgIds.forEach(pid=>getPkgDeps(pid).forEach(d=>allPkgDeps.add(d)));
+  allPkgDeps.forEach(depPkgId=>{const dp=packages.find(p=>p.id===depPkgId);if(dp)dp.subs.forEach(s=>pkgLevelDepSubs.add(s.id))});
+
+  const greenSubs=new Set([...selSubs,...allSubDepIds,...pkgLevelDepSubs]);
+  const pkgsWithGreen=new Set();
+  greenSubs.forEach(sid=>{const p=packages.find(p=>p.subs.some(s=>s.id===sid));if(p)pkgsWithGreen.add(p.id)});
+  allPkgDeps.forEach(id=>pkgsWithGreen.add(id));
+
+  const toggleExp=id=>setExpPkgs(p=>{const n=new Set(p);n.has(id)?n.delete(id):n.add(id);return n});
+  const toggleSub=subId=>setSelSubs(p=>{const n=new Set(p);n.has(subId)?n.delete(subId):n.add(subId);return n});
+  const togglePkgAll=pkg=>{
+    const ids=pkg.subs.map(s=>s.id);
+    const all=ids.every(id=>selSubs.has(id));
+    setSelSubs(p=>{const n=new Set(p);if(all)ids.forEach(id=>n.delete(id));else ids.forEach(id=>n.add(id));return n});
+    if(!expPkgs.has(pkg.id))setExpPkgs(p=>{const n=new Set(p);n.add(pkg.id);return n});
+  };
+  const handleSubClick=subId=>{
+    if(timers.current[subId]){clearTimeout(timers.current[subId]);timers.current[subId]=null;return}
+    timers.current[subId]=setTimeout(()=>{timers.current[subId]=null;toggleSub(subId)},280);
+  };
+  const handleSubDbl=sub=>{
+    if(timers.current[sub.id]){clearTimeout(timers.current[sub.id]);timers.current[sub.id]=null}
+    if(!selSubs.has(sub.id))toggleSub(sub.id);
+    setDetail(sub);
+  };
+  const selectAll=()=>{setSelSubs(new Set(packages.flatMap(p=>p.subs.map(s=>s.id))));setExpPkgs(new Set(packages.map(p=>p.id)))};
+  const clearAll=()=>{setSelSubs(new Set());setDetail(null)};
+  const expandAll=()=>setExpPkgs(new Set(packages.map(p=>p.id)));
+  const collapseAll=()=>setExpPkgs(new Set());
+  const totalSubs=packages.reduce((a,p)=>a+p.subs.length,0);
+  const btnS={fontSize:12,padding:'6px 14px',borderRadius:6,border:'1px solid #2a5a8f',background:'#1e3a5f',color:'#e8f0fe',cursor:'pointer',fontWeight:500};
+
+  return React.createElement('div',{style:{padding:'30px 20px',maxWidth:900,margin:'0 auto'}},
+    React.createElement('div',{style:{textAlign:'center',marginBottom:30}},
+      React.createElement('div',{style:{display:'flex',alignItems:'center',justifyContent:'center',gap:10,marginBottom:12}},
+        React.createElement('svg',{width:36,height:36,viewBox:'0 0 36 36',fill:'none'},
+          React.createElement('rect',{x:0,y:0,width:36,height:36,rx:6,fill:'#e8f0fe'}),
+          React.createElement('path',{d:'M8 10h6v4H8zM8 16h6v4H8zM8 22h6v4H8zM16 10h6v4h-6zM16 16h6v4h-6zM22 22h6v4h-6zM16 22h6v4h-6z',fill:'#0b1622',opacity:0.85}),
+          React.createElement('path',{d:'M22 10h6v4h-6zM22 16h6v4h-6z',fill:'#0b1622',opacity:0.45})
+        ),
+        React.createElement('span',{style:{fontSize:22,fontWeight:700,color:'#e8f0fe',letterSpacing:'-0.3px'}},'BootLabs')
+      ),
+      React.createElement('h1',{style:{fontSize:28,fontWeight:700,margin:0,color:'#e8f0fe',letterSpacing:'-0.5px'}},'Vanguard ROC Service Catalogue'),
+      React.createElement('p',{style:{fontSize:14,color:'#5a7a9a',margin:'6px 0 0'}},'Interactive package & sub-package dependency selector'),
+      React.createElement('p',{style:{fontSize:13,color:'#27ae60',margin:'8px 0 0',fontWeight:500}},greenSubs.size+'/'+totalSubs+' active ('+selSubs.size+' selected + '+(greenSubs.size-selSubs.size)+' auto-dependencies)')
+    ),
+    React.createElement('div',{style:{display:'flex',gap:8,justifyContent:'center',flexWrap:'wrap',marginBottom:16}},
+      React.createElement('button',{onClick:expandAll,style:btnS},'Expand all'),
+      React.createElement('button',{onClick:collapseAll,style:btnS},'Collapse all'),
+      React.createElement('button',{onClick:selectAll,style:{...btnS,background:'#1a5e3a',borderColor:'#27ae60'}},'Select all'),
+      React.createElement('button',{onClick:clearAll,style:{...btnS,background:'#5a1a1a',borderColor:'#c0392b'}},'Clear all')
+    ),
+    React.createElement('div',{style:{display:'flex',gap:16,fontSize:12,justifyContent:'center',flexWrap:'wrap',marginBottom:24,padding:'10px 16px',background:'#111b27',borderRadius:8,border:'1px solid #1e3050'}},
+      React.createElement('span',{style:{display:'flex',alignItems:'center',gap:5}},React.createElement(Chk,{filled:true,size:14}),React.createElement('span',{style:{color:'#a9dfbf'}},'Selected')),
+      React.createElement('span',{style:{display:'flex',alignItems:'center',gap:5}},React.createElement(Chk,{outline:true,size:14}),React.createElement('span',{style:{color:'#a9dfbf'}},'Auto-dependency')),
+      React.createElement('span',{style:{display:'flex',alignItems:'center',gap:5}},React.createElement(Chk,{size:14}),React.createElement('span',{style:{color:'#5a7a9a'}},'Available')),
+      React.createElement('span',{style:{color:'#4a6a8a'}},'· Double-click sub-package for details')
+    ),
+    layers.map((layer,li)=>{
+      const pkgs=layer.ids.map(id=>packages.find(p=>p.id===id));
+      return React.createElement('div',{key:layer.key,style:{marginBottom:8}},
+        React.createElement('div',{style:{fontSize:13,color:'#4a6a8a',textAlign:'center',marginBottom:8,fontWeight:500}},layer.label),
+        li>0&&React.createElement('div',{style:{display:'flex',justifyContent:'center',marginBottom:8}},React.createElement('svg',{width:40,height:20,viewBox:'0 0 40 20'},React.createElement('path',{d:'M20 0L20 14L15 9M20 14L25 9',fill:'none',stroke:'#3a5a7a',strokeWidth:'1.5',strokeLinecap:'round',strokeLinejoin:'round'}))),
+        React.createElement('div',{style:{display:'flex',gap:12,justifyContent:'center',flexWrap:'wrap',marginBottom:8}},
+          pkgs.map(pkg=>{
+            const isExp=expPkgs.has(pkg.id);
+            const isGreen=pkgsWithGreen.has(pkg.id);
+            const pkgGC=pkg.subs.filter(s=>greenSubs.has(s.id)).length;
+            const pkgSC=pkg.subs.filter(s=>selSubs.has(s.id)).length;
+            const allSel=pkgSC===pkg.subs.length;
+            const someSel=pkgSC>0&&!allSel;
+            return React.createElement('div',{key:pkg.id,style:{flex:`1 1 ${pkgs.length<=2?'calc(50% - 6px)':'calc(33% - 8px)'}`,maxWidth:pkgs.length<=2?'48%':'33%',minWidth:180}},
+              React.createElement('div',{style:{background:isGreen?'#1a5e3a':'#1e3a5f',border:`1.5px solid ${isGreen?'#27ae60':'#2a5a8f'}`,borderRadius:12,padding:'12px 16px',cursor:'pointer',transition:'all 0.3s',boxShadow:isGreen?'0 0 16px #27ae6033':'0 2px 8px rgba(0,0,0,0.2)',display:'flex',alignItems:'flex-start',gap:10}},
+                React.createElement('div',{onClick:e=>{e.stopPropagation();togglePkgAll(pkg)},style:{marginTop:2,flexShrink:0}},allSel?React.createElement(Chk,{filled:true,size:20}):someSel?React.createElement(Min,{size:20}):React.createElement(Chk,{size:20})),
+                React.createElement('div',{style:{flex:1,minWidth:0},onClick:()=>toggleExp(pkg.id)},
+                  React.createElement('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'flex-start'}},
+                    React.createElement('div',null,
+                      React.createElement('div',{style:{fontSize:16,fontWeight:600,color:isGreen?'#fff':'#e8f0fe'}},pkg.id+'. '+pkg.name),
+                      React.createElement('div',{style:{fontSize:12,color:isGreen?'#a9dfbf':'#8cb4e0',marginTop:3}},pkg.owner+' · '+pkg.tag)
+                    ),
+                    React.createElement('div',{style:{display:'flex',alignItems:'center',gap:4,marginTop:2,flexShrink:0}},
+                      pkgGC>0&&React.createElement('span',{style:{background:'#27ae60',color:'#fff',padding:'2px 8px',borderRadius:10,fontSize:11,fontWeight:600}},pkgGC+'/'+pkg.subs.length),
+                      React.createElement('span',{style:{fontSize:11,color:isGreen?'#a9dfbf':'#8cb4e0',opacity:0.7}},isExp?'▲':'▼')
+                    )
+                  )
+                )
+              ),
+              isExp&&React.createElement('div',{style:{marginTop:4,borderRadius:10,overflow:'hidden',border:`1px solid ${isGreen?'#27ae6033':'#2a5a8f33'}`,background:'#0d1520'}},
+                pkg.subs.map((sub,si)=>{
+                  const isSel=selSubs.has(sub.id);
+                  const isDep=!isSel&&(allSubDepIds.has(sub.id)||pkgLevelDepSubs.has(sub.id));
+                  const isActive=isSel||isDep;
+                  return React.createElement('div',{key:sub.id,onClick:e=>{e.stopPropagation();handleSubClick(sub.id)},onDoubleClick:e=>{e.stopPropagation();handleSubDbl(sub)},style:{padding:'7px 12px',cursor:'pointer',background:isActive?'#133d28':'transparent',display:'flex',alignItems:'center',gap:8,borderTop:si>0?`1px solid ${isActive?'#1e844918':'#1e3a5f33'}`:'none',borderLeft:isActive?'3px solid #27ae60':'3px solid transparent',transition:'all 0.2s'},onMouseEnter:e=>e.currentTarget.style.background=isActive?'#175232':'#12243a',onMouseLeave:e=>e.currentTarget.style.background=isActive?'#133d28':'transparent'},
+                    React.createElement(Chk,{filled:isSel,outline:isDep}),
+                    React.createElement('div',{style:{flex:1,minWidth:0}},
+                      React.createElement('span',{style:{fontSize:13,color:isActive?'#a9dfbf':'#6a8aaa',fontWeight:isSel?600:400}},
+                        React.createElement('span',{style:{opacity:0.5,marginRight:5,fontSize:11}},sub.id),sub.name
+                      ),
+                      isDep&&React.createElement('span',{style:{fontSize:10,color:'#27ae60',marginLeft:8,opacity:0.8,fontStyle:'italic'}},'dependency')
+                    ),
+                    React.createElement('span',{style:{fontSize:11,color:isActive?'#a9dfbf':'#4a6a8a',opacity:0.5},title:'Double-click for details'},'ⓘ')
+                  )
+                })
+              )
+            )
+          })
+        )
+      )
+    }),
+    detail&&React.createElement('div',{style:{position:'fixed',top:0,left:0,right:0,bottom:0,background:'rgba(0,0,0,0.8)',zIndex:999,display:'flex',alignItems:'center',justifyContent:'center',padding:20,backdropFilter:'blur(4px)'},onClick:()=>setDetail(null)},
+      React.createElement('div',{onClick:e=>e.stopPropagation(),style:{background:'#111b27',border:'1px solid #27ae60',borderRadius:16,padding:'28px 32px',maxWidth:600,width:'100%',maxHeight:'85vh',overflowY:'auto',boxShadow:'0 20px 60px rgba(0,0,0,0.5)'}},
+        React.createElement('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:14}},
+          React.createElement('div',null,
+            React.createElement('div',{style:{fontSize:11,color:'#27ae60',textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:4,fontWeight:600}},'Sub-package '+detail.id),
+            React.createElement('h2',{style:{fontSize:20,fontWeight:600,color:'#e8f0fe',margin:0}},detail.name)
+          ),
+          React.createElement('div',{onClick:()=>setDetail(null),style:{cursor:'pointer',color:'#5a7a9a',fontSize:20,fontWeight:600,lineHeight:1,padding:'4px 8px',borderRadius:6,transition:'color 0.2s'},onMouseEnter:e=>e.currentTarget.style.color='#e8f0fe',onMouseLeave:e=>e.currentTarget.style.color='#5a7a9a'},'✕')
+        ),
+        React.createElement('div',{style:{marginBottom:16,padding:'14px 16px',background:'linear-gradient(135deg,#0d1a2a,#111b27)',borderRadius:10,border:'1px solid #2a5a8f44'}},
+          React.createElement('div',{style:{fontSize:11,fontWeight:600,color:'#3498db',textTransform:'uppercase',letterSpacing:'0.06em',marginBottom:6}},'What it solves'),
+          React.createElement('div',{style:{fontSize:14,color:'#e8f0fe',lineHeight:1.6}},detail.desc)
+        ),
+        subDeps[detail.id]&&React.createElement('div',{style:{marginBottom:16,padding:'10px 14px',background:'#0d2818',borderRadius:10,border:'1px solid #1a5e3a'}},
+          React.createElement('div',{style:{fontSize:11,fontWeight:600,color:'#27ae60',textTransform:'uppercase',marginBottom:6}},'Sub-package dependencies'),
+          React.createElement('div',{style:{display:'flex',gap:6,flexWrap:'wrap'}},
+            subDeps[detail.id].map(d=>{
+              const ds=packages.flatMap(p=>p.subs).find(s=>s.id===d);
+              return React.createElement('span',{key:d,style:{fontSize:12,color:'#a9dfbf',background:'#1a5e3a',padding:'3px 10px',borderRadius:6}},d+' '+((ds&&ds.name)||''))
+            })
+          )
+        ),
+        [['Commercialisation',detail.price,'#27ae60'],['Lever',detail.lever,'#3498db'],['Dependency',detail.dep,'#e67e22'],['Prerequisite',detail.pre,'#9b59b6'],['Success criteria',detail.success,'#1abc9c']].map(([label,val,color])=>val&&React.createElement('div',{key:label,style:{marginBottom:14,padding:'12px 14px',background:'#0d1a2a',borderRadius:10,borderLeft:`4px solid ${color}`}},
+          React.createElement('div',{style:{fontSize:11,fontWeight:600,color,textTransform:'uppercase',letterSpacing:'0.06em',marginBottom:5}},label),
+          React.createElement('div',{style:{fontSize:14,color:'#c8d6e5',lineHeight:1.6}},val)
+        )),
+        React.createElement('button',{onClick:()=>setDetail(null),style:{marginTop:8,width:'100%',padding:'12px',borderRadius:10,border:'1px solid #27ae60',background:'#1a5e3a',color:'#fff',fontSize:14,cursor:'pointer',fontWeight:500,transition:'background 0.2s'},onMouseEnter:e=>e.currentTarget.style.background='#22764a',onMouseLeave:e=>e.currentTarget.style.background='#1a5e3a'},'Close')
+      )
+    ),
+    React.createElement('div',{style:{marginTop:16,padding:'14px 18px',borderRadius:10,background:'#111b27',border:'1px solid #1e3050',fontSize:12,color:'#4a6a8a',lineHeight:1.7,textAlign:'center'}},
+      'Package checkbox selects all sub-packages · Click package name to expand/collapse · Click sub-packages to multi-select · Dependencies auto-resolve to ',
+      React.createElement('span',{style:{color:'#27ae60',fontWeight:600}},'green'),
+      ' · Double-click any sub-package for full commercial details'
+    )
+  );
+}
+
+ReactDOM.render(React.createElement(App),document.getElementById('root'));
+</script>
+</body>
+</html>
